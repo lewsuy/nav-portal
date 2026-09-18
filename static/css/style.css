@@ -76,8 +76,8 @@ a { color: inherit; text-decoration: none; }
   box-shadow: var(--shadow-md);
   position: sticky;
   top: 24px;
-  align-self: stretch;
-  min-height: calc(100vh - 48px);
+  align-self: flex-start;
+  height: calc(100vh - 48px); /* 锁死一屏，不再被右侧内容拉长 */
   display: flex;
   flex-direction: column;
   overflow: visible;
@@ -101,6 +101,8 @@ a { color: inherit; text-decoration: none; }
   flex-direction: column;
   gap: 6px;
   flex: 1;
+  min-height: 0; /* 配合 overflow 让 flex 子项可收缩 */
+  overflow-y: auto;
 }
 
 .cat-link {
@@ -484,6 +486,7 @@ a { color: inherit; text-decoration: none; }
   .sidebar {
     width: auto;
     margin: 16px;
+    height: auto;
     max-height: none;
     position: relative;
     top: 0;
