@@ -11,9 +11,9 @@ from favicon import fetch_favicon, download_icon, save_icon_bytes, ICON_DIR
 app = Flask(__name__)
 app.secret_key = os.environ.get("NAV_SECRET_KEY") or os.urandom(32)
 
-# 登录态保持：Cookie 有效期 365 天（未清理浏览器数据则一直有效），
-# 且每次请求都会续期，正常使用不会过期。
-app.permanent_session_lifetime = timedelta(days=365)
+# 登录态保持：Cookie 有效期 7 天，且每次访问都会续期，
+# 只要 7 天内来过一次就不会掉登录（未清理浏览器数据的情况下）。
+app.permanent_session_lifetime = timedelta(days=7)
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
