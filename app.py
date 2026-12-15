@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from functools import wraps
 
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify
@@ -9,6 +10,17 @@ from favicon import fetch_favicon, download_icon, save_icon_bytes, ICON_DIR
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("NAV_SECRET_KEY") or os.urandom(32)
+
+# 登录态保持：Cookie 有效期 365 天（未清理浏览器数据则一直有效），
+# 且每次请求都会续期，正常使用不会过期。
+app.permanent_session_lifetime = timedelta(days=365)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    # 站点是 HTTP 部署，不能设 SECURE，否则浏览器不会回传 Cookie
+    SESSION_COOKIE_SECURE=False,
+    SESSION_REFRESH_EACH_REQUEST=True,
+)
 
 # 站点展示名称与项目地址，均可通过环境变量覆盖（部署方自行配置，代码中不写死个人信息）
 SITE_NAME = os.environ.get("NAV_SITE_NAME", "内部网址导航")
@@ -93,6 +105,7 @@ def admin_login():
             row = conn.execute("SELECT * FROM admin WHERE id = 1").fetchone()
             conn.close()
             if row and username == row["username"] and check_password_hash(row["password_hash"], password):
+                session.permanent = True  # 发持久 Cookie，浏览器重启后仍保持登录
                 session["logged_in"] = True
                 return jsonify({"ok": True})
             return jsonify({"error": "用户名或密码错误"}), 400
@@ -103,6 +116,7 @@ def admin_login():
         row = conn.execute("SELECT * FROM admin WHERE id = 1").fetchone()
         conn.close()
         if row and username == row["username"] and check_password_hash(row["password_hash"], password):
+            session.permanent = True  # 发持久 Cookie，浏览器重启后仍保持登录
             session["logged_in"] = True
             return redirect(url_for("admin_dashboard"))
         error = "用户名或密码错误"
